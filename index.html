@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tsuruya Udon · Sydney</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F2EA;
+      --fg: #1C1A17;
+      --accent: #BF4A2B;
+      --accent-light: #E07A5F;
+      --muted: #7A6E60;
+      --cream: #FDFAF4;
+      --dark: #1C1A17;
+      --serif: 'Noto Serif JP', serif;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: rgba(247,242,234,0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(28,26,23,0.08);
+    }
+
+    @media (min-width: 768px) {
+      header { padding: 1rem 3rem; }
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-align: left;
+      font-family: var(--serif);
+    }
+    .logo-jp { font-size: 1.25rem; font-weight: 500; letter-spacing: 0.04em; color: var(--fg); }
+    .logo-en { font-size: 0.7rem; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    .nav-desktop {
+      display: none;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (min-width: 768px) { .nav-desktop { display: flex; } }
+
+    .nav-link {
+      background: none; border: none; cursor: pointer;
+      font-size: 0.875rem; letter-spacing: 0.05em;
+      color: var(--muted); font-family: var(--sans);
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--accent); }
+
+    .btn-reserve {
+      font-size: 0.875rem;
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      border: 1px solid var(--fg);
+      background: none;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      font-family: var(--sans);
+      transition: all 0.2s;
+    }
+    .btn-reserve:hover { background: var(--fg); color: var(--cream); }
+
+    /* Hamburger */
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: none; border: none; cursor: pointer;
+      padding: 4px;
+    }
+    @media (min-width: 768px) { .hamburger { display: none; } }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--fg);
+      transition: all 0.25s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile menu overlay */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--bg);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      padding-top: 80px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu button {
+      font-size: 1.5rem;
+      letter-spacing: 0.05em;
+      font-family: var(--serif);
+      background: none; border: none; cursor: pointer;
+      color: var(--fg);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      height: 100svh;
+      min-height: 560px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    #hero img.hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 60%;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(28,26,23,0.88) 0%, rgba(28,26,23,0.18) 55%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      padding: 1.5rem 1.5rem 4rem;
+      max-width: 680px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    @media (min-width: 768px) {
+      .hero-content { padding: 2rem 4rem 6rem; }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(253,250,244,0.65);
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-h1 {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: clamp(2.6rem, 9vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      color: rgba(253,250,244,0.75);
+      font-size: 1rem;
+      line-height: 1.65;
+      max-width: 400px;
+    }
+
+    .hero-btns {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 0.8rem 1.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      letter-spacing: 0.07em;
+      background: var(--accent);
+      color: var(--cream);
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      font-family: var(--sans);
+    }
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-ghost {
+      padding: 0.8rem 1.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      letter-spacing: 0.07em;
+      background: none;
+      color: var(--cream);
+      border: 1px solid rgba(253,250,244,0.5);
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: var(--sans);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── OUR STORY ── */
+    #our-story {
+      padding: 5rem 1.5rem;
+    }
+    @media (min-width: 768px) {
+      #our-story { padding: 8rem 4rem; }
+    }
+
+    .story-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: grid;
+      gap: 3rem;
+    }
+    @media (min-width: 768px) {
+      .story-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: center;
+      }
+    }
+
+    .section-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .section-h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .story-body {
+      margin-top: 1.5rem;
+      space-y: 1rem;
+      color: #5C5248;
+      line-height: 1.75;
+      font-size: 0.97rem;
+      max-width: 440px;
+    }
+    .story-body p + p { margin-top: 1rem; }
+
+    .story-img-wrap {
+      position: relative;
+    }
+
+    .story-img-wrap img {
+      width: 100%;
+      border-radius: 2px;
+      object-fit: cover;
+      height: 300px;
+    }
+    @media (min-width: 768px) {
+      .story-img-wrap img { height: 480px; }
+    }
+
+    .story-accent-box {
+      display: none;
+      position: absolute;
+      bottom: -1rem; left: -1rem;
+      width: 120px; height: 120px;
+      background: var(--accent);
+      z-index: -1;
+      border-radius: 2px;
+    }
+    @media (min-width: 768px) { .story-accent-box { display: block; } }
+
+    /* ── MENU ── */
+    #menu {
+      padding: 5rem 1.5rem 6rem;
+      background: var(--dark);
+    }
+    @media (min-width: 768px) {
+      #menu { padding: 7rem 4rem 8rem; }
+    }
+
+    .menu-inner { max-width: 1152px; margin: 0 auto; }
+
+    .menu-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(253,250,244,0.1);
+    }
+
+    .menu-h2 {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .menu-note {
+      display: none;
+      font-size: 0.875rem;
+      color: rgba(253,250,244,0.4);
+      padding-bottom: 0.25rem;
+    }
+    @media (min-width: 768px) { .menu-note { display: block; } }
+
+    .menu-grid { display: grid; gap: 2rem; }
+    @media (min-width: 768px) { .menu-grid { gap: 2.5rem; } }
+
+    /* ── MENU CARD ── */
+    .menu-card {
+      display: grid;
+      border-radius: 2px;
+      overflow: hidden;
+      background: rgba(253,250,244,0.04);
+      border: 1px solid rgba(253,250,244,0.07);
+      transition: border-color 0.3s;
+    }
+    .menu-card:hover { border-color: rgba(253,250,244,0.15); }
+
+    /* Mobile: photo on top, full width */
+    .menu-card-photo {
+      position: relative;
+      overflow: hidden;
+      height: 330px;   /* ← スマホ時の写真の高さ */
+    }
+
+    /* Desktop: side-by-side, photo on right */
+    @media (min-width: 768px) {
+      .menu-card {
+        grid-template-columns: 1fr 320px;
+        grid-template-rows: 1fr;
+      }
+      .menu-card-photo {
+        height: auto;
+        min-height: 220px;
+        order: 2;  /* photo on right */
+      }
+      .menu-card-text { order: 1; }
+    }
+
+    .menu-card-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s;
+    }
+    .menu-card:hover .menu-card-photo img { transform: scale(1.05); }
+
+    .menu-card-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      /* スマホ: 上から薄いグラデ */
+      background: linear-gradient(to bottom, rgba(28,26,23,0.15) 0%, transparent 40%);
+    }
+    @media (min-width: 768px) {
+      .menu-card-photo::after {
+        background: linear-gradient(to right, rgba(28,26,23,0.2) 0%, transparent 40%);
+      }
+    }
+
+    .menu-card-text {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (min-width: 768px) {
+      .menu-card-text { padding: 2.5rem; }
+    }
+
+    .menu-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .menu-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(191,74,43,0.15);
+      color: var(--accent-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .menu-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .menu-name {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+    .menu-jp { color: rgba(253,250,244,0.35); font-size: 0.95rem; }
+
+    .menu-desc {
+      margin-top: 0.75rem;
+      color: rgba(253,250,244,0.6);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      max-width: 460px;
+    }
+
+    .menu-price {
+      margin-top: 1.5rem;
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: 1.4rem;
+      font-weight: 300;
+    }
+
+    .menu-footer-note {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: rgba(253,250,244,0.3);
+    }
+
+
+    /* ── SIDE MENU ── */
+    .side-menu {
+      margin-top: 5rem;
+      padding-top: 4rem;
+      border-top: 1px solid rgba(253,250,244,0.1);
+    }
+
+    .side-menu-h2 {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: clamp(1.6rem, 3vw, 2.5rem);
+      font-weight: 400;
+      margin-top: 0.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .side-menu-grid {
+      display: grid;
+      gap: 3rem;
+    }
+    @media (min-width: 640px) {
+      .side-menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .side-menu-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .side-menu-category {
+      padding: 2rem;
+      border: 1px solid rgba(253,250,244,0.08);
+      border-radius: 2px;
+      background: rgba(253,250,244,0.03);
+    }
+
+    .side-cat-title {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(253,250,244,0.12);
+    }
+
+    .side-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0;
+    }
+
+    .side-name {
+      color: rgba(253,250,244,0.75);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .side-dots {
+      flex: 1;
+      border-bottom: 1px dotted rgba(253,250,244,0.2);
+      margin: 0 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .side-price {
+      color: rgba(253,250,244,0.55);
+      font-size: 0.9rem;
+      font-family: var(--serif);
+      white-space: nowrap;
+    }
+
+    /* ── Vegetarian badge ── */
+    .veg-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-light);
+      color: var(--accent-light);
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* ── VISIT US ── */
+    #visit-us {
+      padding: 5rem 1.5rem;
+    }
+    @media (min-width: 768px) {
+      #visit-us { padding: 8rem 4rem; }
+    }
+
+    .visit-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: grid;
+      gap: 3rem;
+    }
+    @media (min-width: 768px) {
+      .visit-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+      }
+    }
+
+    .visit-h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 2.5rem;
+    }
+
+    .info-block { margin-bottom: 2rem; }
+    .info-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .info-row {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .info-day { color: var(--muted); min-width: 120px; }
+
+    .visit-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 2.5rem;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(28,26,23,0.25);
+      background: none;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--fg);
+      transition: all 0.2s;
+      font-family: var(--sans);
+    }
+    .btn-outline:hover { background: var(--fg); color: var(--cream); }
+
+    .btn-filled {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      background: var(--accent);
+      color: var(--cream);
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      font-family: var(--sans);
+      border: none;
+    }
+    .btn-filled:hover { opacity: 0.85; }
+
+    .map-placeholder {
+      border-radius: 2px;
+      overflow: hidden;
+      min-height: 320px;
+      background: #EDE7D9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: var(--muted);
+    }
+    @media (min-width: 768px) { .map-placeholder { min-height: 400px; } }
+    .map-placeholder p { font-size: 0.875rem; letter-spacing: 0.06em; }
+    .map-placeholder a { font-size: 0.75rem; text-decoration: underline; text-underline-offset: 3px; color: var(--muted); }
+    .map-placeholder a:hover { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid rgba(253,250,244,0.07);
+    }
+
+    .footer-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+    }
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 3rem 4rem;
+        text-align: left;
+      }
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      color: var(--cream);
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(253,250,244,0.3);
+      letter-spacing: 0.06em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.75rem;
+      color: rgba(253,250,244,0.4);
+    }
+    .footer-links a { text-decoration: none; color: inherit; transition: color 0.2s; }
+    .footer-links a:hover { color: #fff; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s, transform 0.6s;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header>
+    <button class="logo" onclick="scrollToSection('hero')">
+      <span class="logo-jp">うどん屋</span>
+      <span class="logo-en">Tsuruya Udon · Sydney</span>
+    </button>
+
+    <nav class="nav-desktop">
+      <button class="nav-link" onclick="scrollToSection('menu')">Menu</button>
+      <button class="nav-link" onclick="scrollToSection('our-story')">Our Story</button>
+      <button class="nav-link" onclick="scrollToSection('visit-us')">Visit Us</button>
+      <button class="btn-reserve" onclick="scrollToSection('visit-us')">Reserve</button>
+    </nav>
+
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button onclick="scrollToSection('menu')">Menu</button>
+    <button onclick="scrollToSection('our-story')">Our Story</button>
+    <button onclick="scrollToSection('visit-us')">Visit Us</button>
+    <button onclick="scrollToSection('visit-us')">Reserve</button>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <img class="hero-bg"
+      src="https://images.unsplash.com/photo-1763905145526-6a5e868acc40?w=1800&h=900&fit=crop&auto=format"
+      alt="Bowl of udon with tempura and beef" />
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Handmade daily · Sydney CBD</p>
+      <h1 class="hero-h1">Udon, the<br>way it was<br>meant to be.</h1>
+      <p class="hero-sub">Thick, hand-pulled noodles in broths built from scratch every morning. Honest Japanese food in the heart of Sydney.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToSection('menu')">View Menu</button>
+        <button class="btn-ghost" onclick="scrollToSection('visit-us')">Find Us</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR STORY -->
+  <section id="our-story">
+    <div class="story-inner">
+      <div class="reveal">
+        <p class="section-eyebrow">Our Story</p>
+        <h2 class="section-h2">Crafted from<br>tradition.</h2>
+        <div class="story-body">
+          <p>Tsuruya was founded by chef Kenji Mori, who left Osaka's famed Dotonbori district to bring authentic Sanuki-style udon to Australia.</p>
+          <p>Every morning, our noodles are kneaded by hand, rested, and cut fresh. Our broths simmer for hours from Hokkaido kombu and skipjack bonito — no shortcuts, no concentrates.</p>
+          <p>We believe great udon needs nothing more than impeccable ingredients and patience.</p>
+        </div>
+      </div>
+      <div class="story-img-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1696449241254-11cf7f18ce32?w=1200&h=800&fit=crop&auto=format"
+          alt="Inside Tsuruya udon restaurant" />
+        <div class="story-accent-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="menu-inner">
+      <div class="menu-header">
+        <div>
+          <p class="section-eyebrow">Our Menu</p>
+          <h2 class="menu-h2">メニュー</h2>
+        </div>
+        <p class="menu-note">All bowls served with complimentary pickles</p>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+
+      <p class="menu-footer-note">Dietary requirements? Please ask our staff — we're happy to accommodate.</p>
+
+      <!-- SIDE MENU (JS-rendered) -->
+      <div class="side-menu reveal">
+        <p class="section-eyebrow" style="color:rgba(253,250,244,0.4);margin-top:4rem">Add-ons</p>
+        <h2 class="side-menu-h2">サイドメニュー</h2>
+        <div class="side-menu-grid" id="sideMenuGrid"></div>
+            </div>
+    </div>
+  </section>
+
+  <!-- VISIT US -->
+  <section id="visit-us">
+    <div class="visit-inner">
+      <div class="reveal">
+        <p class="section-eyebrow">Visit Us</p>
+        <h2 class="visit-h2">Come for a bowl.</h2>
+
+        <div class="info-block">
+          <p class="info-label">Address</p>
+          <p style="font-size:1rem;line-height:1.7">12 Udon Lane, Surry Hills<br>Sydney NSW 2010<br>Australia</p>
+        </div>
+
+        <div class="info-block">
+          <p class="info-label">Hours</p>
+          <div style="display:grid;gap:0.2rem;font-size:0.95rem">
+            <div class="info-row"><span class="info-day">Monday – Friday</span><span>11:30 am – 9:00 pm</span></div>
+            <div class="info-row"><span class="info-day">Saturday</span><span>11:00 am – 9:30 pm</span></div>
+            <div class="info-row"><span class="info-day">Sunday</span><span>12:00 pm – 8:00 pm</span></div>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <p class="info-label">Contact</p>
+          <p style="font-size:0.95rem;line-height:1.7">
+            <a href="tel:+61292341234" style="color:inherit;text-decoration:none">+61 2 9234 1234</a><br>
+            <a href="mailto:hello@tsuruya.com.au" style="color:inherit;text-decoration:none">hello@tsuruya.com.au</a>
+          </p>
+        </div>
+
+        <div class="visit-btns">
+          <a href="https://maps.google.com/?q=Surry+Hills+Sydney" target="_blank" rel="noopener" class="btn-outline">Get Directions</a>
+          <a href="tel:+61292341234" class="btn-filled">Call to Reserve</a>
+        </div>
+      </div>
+
+      <div class="reveal" style="border-radius:2px;overflow:hidden;min-height:400px;">
+        <iframe
+          src="https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=Surry+Hills+NSW+2010&zoom=15"
+          width="100%"
+          height="400"
+          style="border:0;display:block;"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">うどん屋 Tsuruya</div>
+      <p class="footer-copy">© 2026 Tsuruya Udon Pty Ltd · Sydney, Australia · ABN 12 345 678 901</p>
+      <div class="footer-links">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Menu data ──
+    const menuItems = [
+      { name:"Miso Nikomi Udon", jp:"味噌煮込みうどん", desc:"Classic udon in a delicate dashi broth, topped with spring onion and nori. Simple, pure, and utterly satisfying.", price:"$24", tags:["Classic"], img:"img/images.jpeg" },
+      { name:"Beef Udon", jp:"肉うどん", desc:"Slow-simmered wagyu beef slices atop thick udon noodles in a rich, savory soy-mirin broth.", price:"$24", tags:["Most Loved", "Wagyu"], img:"img/musashino-udon-kan-2.jpg" },
+      { name:"Tempura Udon", jp:"天ぷらうどん", desc:"Golden, light-as-air prawn and vegetable tempura served alongside warm udon and dipping broth.", price:"$26", tags:["Chef's Pick", "Seafood"], img:"img/musashino-udon-kan-2.jpg" },
+      { name:"Zaru Udon", jp:"ざるうどん", desc:"Chilled udon noodles served on bamboo with tsuyu dipping sauce, wasabi, and spring onion. Perfect for warm days.", price:"$18", tags:["Cold", "Vegetarian"], img:"img/musashino-udon-kan-2.jpg" },
+      { name:"Curry Udon", jp:"カレーうどん", desc:"Thick udon swimming in a deeply spiced Japanese curry broth — warming, bold, and deeply comforting.", price:"$22", tags:["Spicy", "Popular"], img:"img/IMG_2534.jpg" },
+      { name:"Kitsune Udon", jp:"きつねうどん", desc:"Sweet, caramelised aburaage tofu on silky udon in a gentle dashi broth. A Osaka classic.", price:"$19", tags:["Vegetarian", "Osaka Classic"], img:"img/IMG_2535.jpg" },
+    ];
+
+    // Render menu cards
+    const grid = document.getElementById('menuGrid');
+    menuItems.forEach(item => {
+      grid.innerHTML += `
+        <div class="menu-card reveal">
+          <div class="menu-card-photo">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" />
+          </div>
+          <div class="menu-card-text">
+            <div>
+              <div class="menu-tags">${item.tags.map(t => `<span class="menu-tag">${t}</span>`).join("")}</div>
+              <div class="menu-name-row">
+                <h3 class="menu-name">${item.name}</h3>
+                <span class="menu-jp">${item.jp}</span>
+              </div>
+              <p class="menu-desc">${item.desc}</p>
+            </div>
+            <p class="menu-price">${item.price}</p>
+          </div>
+        </div>`;
+    });
+
+    // ── Side menu data ──
+    const sideCategories = [
+      {
+        title: "天ぷら Tempura",
+        items: [
+          { name: "sweet poteto-2pc", price: "$4", tags: ["Vegetarian"] },
+          { name: "pampkin-2pc",       price: "$3", tags: ["Vegetarian"] },
+          { name: "eggplant-2pc",       price: "$6", tags: ["Vegetarian"] },
+          { name: "vegi cake",       price: "$6", tags: ["Vegetarian"] },
+          { name: "okura-3pc",       price: "$6", tags: ["Vegetarian"] },
+          { name: "rice cake",   price: "$4", tags: ["Vegetarian"] },
+          { name: "shrinp",   price: "$4", tags: [""] },
+          { name: "crab stick",   price: "$4", tags: [""] },
+        ]
+      },
+
+      {
+        title: "ドリンク",
+        items: [
+          { name: "緑茶",     price: "$4", tags: ["Vegetarian"] },
+          { name: "ほうじ茶", price: "$4", tags: ["Vegetarian"] },
+          { name: "ゆずソーダ", price: "$5", tags: ["Vegetarian"] },
+          { name: "麦茶",     price: "$3", tags: ["Vegetarian"] },
+        ]
+      },
+    ];
+
+    // Render side menu
+    const sideGrid = document.getElementById('sideMenuGrid');
+    sideCategories.forEach(cat => {
+      const items = cat.items.map(item => `
+        <li class="side-item">
+          <span class="side-name">
+            ${item.name}
+            ${item.tags.includes("Vegetarian") ? '<span class="veg-badge">V</span>' : ""}
+          </span>
+          <span class="side-dots"></span>
+          <span class="side-price">${item.price}</span>
+        </li>`).join("");
+
+      sideGrid.innerHTML += `
+        <div class="side-menu-category">
+          <h2 class="side-cat-title">${cat.title}</h2>
+          <ul class="side-items">${items}</ul>
+        </div>`;
+    });
+
+    // ── Mobile menu toggle ──
+    function toggleMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('hamburger');
+      menu.classList.toggle('open');
+      btn.classList.toggle('open');
+    }
+
+    // ── Smooth scroll ──
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior:'smooth' });
+      document.getElementById('mobileMenu').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+    }
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
